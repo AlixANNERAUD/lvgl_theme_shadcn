@@ -18,6 +18,14 @@ static const lv_font_t * medium_font(const lv_theme_shadcn_state_t * st)
     return st->fonts.medium != st->fonts.normal ? st->fonts.medium : NULL;
 }
 
+/* Space between the lines of wrapping body text. shadcn's descriptions use text-sm with leading-5, a 20 px line for
+ * a 14 px font. A third of the line height of the font is 5 px for Montserrat 14, whose line is 16 px high: a 21 px
+ * line, 1.5 times the font size. */
+static int32_t body_line_space(const lv_font_t * font)
+{
+    return lv_font_get_line_height(font) / 3;
+}
+
 static int32_t radius_dp(const lv_theme_shadcn_state_t * st, int32_t scale_percent)
 {
     int32_t centi = radius_centi_dp[st->radius] * scale_percent / 100;
@@ -472,6 +480,8 @@ static void build_overlays(lv_theme_shadcn_state_t * st)
     lv_style_set_pad_gap(&s->msgbox, m->space_md);
     lv_style_set_shadow_width(&s->msgbox, 0);
 
+    lv_style_set_text_line_space(&s->msgbox_content, body_line_space(st->fonts.normal));
+
     lv_style_set_bg_opa(&s->msgbox_footer, LV_OPA_TRANSP);
     lv_style_set_border_width(&s->msgbox_footer, 0);
     lv_style_set_pad_all(&s->msgbox_footer, 0);
@@ -668,6 +678,7 @@ static void build_roles(lv_theme_shadcn_state_t * st)
     lv_style_t * description = role_style(st, LV_THEME_SHADCN_ROLE_CARD_DESCRIPTION);
     lv_style_set_text_font(description, st->fonts.small);
     lv_style_set_text_color(description, p->muted_fg);
+    lv_style_set_text_line_space(description, body_line_space(st->fonts.small));
 }
 
 void lv_theme_shadcn_styles_reset(lv_theme_shadcn_state_t * st)

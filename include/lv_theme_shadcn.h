@@ -347,7 +347,7 @@ typedef enum {
     LV_THEME_SHADCN_ROLE_CARD_HEADER,
     /** Card title, with lv_theme_shadcn_fonts_t::medium, or the large font while no medium font is set. */
     LV_THEME_SHADCN_ROLE_CARD_TITLE,
-    /** Card description: the small font in the muted foreground colour. */
+    /** Card description: the small font in the muted foreground colour, with space between wrapped lines. */
     LV_THEME_SHADCN_ROLE_CARD_DESCRIPTION,
     /** Transparent column holding the body of a card. */
     LV_THEME_SHADCN_ROLE_CARD_CONTENT,

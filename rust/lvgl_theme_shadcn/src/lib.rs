@@ -916,7 +916,7 @@ pub enum Role {
     CardHeader,
     /// Card title, with [`Fonts::medium`], or the large font while no medium font is set.
     CardTitle,
-    /// Card description: the small font in the muted foreground colour.
+    /// Card description: the small font in the muted foreground colour, with space between wrapped lines.
     CardDescription,
     /// Transparent column holding the body of a card.
     CardContent,
