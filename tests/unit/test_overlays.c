@@ -51,10 +51,89 @@ static void card_description_has_line_space(void)
               lv_font_get_line_height(harness_fonts()->small) / 3);
 }
 
+static int32_t dp(int32_t v)
+{
+    return lv_display_dpx(harness_display(), v);
+}
+
+static lv_obj_t * close_button(void)
+{
+    lv_obj_t * mb = lv_msgbox_create(NULL);
+    lv_msgbox_add_title(mb, "Title");
+    lv_obj_t * close = lv_msgbox_add_close_button(mb);
+    lv_obj_update_layout(mb);
+    return close;
+}
+
+static int32_t touch_extra(lv_obj_t * obj)
+{
+    lv_area_t a;
+    lv_obj_get_coords(obj, &a);
+    int32_t y = (a.y1 + a.y2) / 2;
+    int32_t extra = 0;
+    for(int32_t e = 1; e < 40; e++) {
+        lv_point_t p = { a.x1 - e, y };
+        if(!lv_obj_hit_test(obj, &p)) break;
+        extra = e;
+    }
+    return extra;
+}
+
+static void close_button_is_a_small_square(void)
+{
+    lv_obj_t * close = close_button();
+    CHECK_INT(lv_obj_get_width(close), dp(32));
+    CHECK_INT(lv_obj_get_height(close), dp(32));
+    CHECK_INT(touch_extra(close), (dp(48) - dp(32)) / 2);
+    CHECK(lv_obj_get_style_text_font(close, LV_PART_MAIN) == harness_fonts()->normal);
+    CHECK_INT(lv_obj_get_style_bg_opa(close, LV_PART_MAIN), LV_OPA_TRANSP);
+}
+
+static void close_button_is_muted_until_used(void)
+{
+    lv_obj_t * close = close_button();
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+    static const lv_state_t states[] = { LV_STATE_HOVERED, LV_STATE_FOCUSED, LV_STATE_PRESSED };
+    for(size_t i = 0; i < sizeof(states) / sizeof(states[0]); i++) {
+        lv_obj_add_state(close, states[i]);
+        harness_settle();
+        CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_COVER);
+        lv_obj_remove_state(close, states[i]);
+        harness_settle();
+        CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+    }
+    lv_obj_add_state(close, LV_STATE_DISABLED);
+    harness_settle();
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_50);
+}
+
+static void close_button_takes_a_size(void)
+{
+    lv_obj_t * close = close_button();
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_LG);
+    lv_obj_update_layout(close);
+    CHECK_INT(lv_obj_get_height(close), dp(48));
+    CHECK_INT(touch_extra(close), 0);
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+}
+
+static void custom_header_buttons_are_small_too(void)
+{
+    lv_obj_t * mb = lv_msgbox_create(NULL);
+    lv_obj_t * custom = lv_msgbox_add_header_button(mb, LV_SYMBOL_SETTINGS);
+    lv_obj_update_layout(mb);
+    CHECK_INT(lv_obj_get_style_opa(custom, LV_PART_MAIN), LV_OPA_70);
+    CHECK_INT(lv_obj_get_width(custom), dp(32));
+}
+
 int main(void)
 {
     RUN(msgbox_parts);
     RUN(msgbox_text_has_line_space);
     RUN(card_description_has_line_space);
+    RUN(close_button_is_a_small_square);
+    RUN(close_button_is_muted_until_used);
+    RUN(close_button_takes_a_size);
+    RUN(custom_header_buttons_are_small_too);
     return harness_result();
 }

@@ -36,7 +36,15 @@ bool lv_theme_shadcn_apply_overlays(lv_theme_shadcn_state_t * st, lv_obj_t * obj
         return true;
     }
     if(lv_obj_check_type(obj, &lv_msgbox_header_button_class)) {
+        /* shadcn's dialog close control is a small icon button. The smallest icon size keeps it square, and
+         * add_size gives it the extended click area that brings the touch target back to the normal size. The
+         * opacity styles come after the variant, and the disabled style (50 %) is more specific than the 70 %. */
         lv_theme_shadcn_add_button(st, obj, LV_THEME_SHADCN_VARIANT_GHOST);
+        lv_theme_shadcn_add_size(st, obj, LV_THEME_SHADCN_SIZE_ICON_SM);
+        lv_obj_add_style(obj, &S(st)->close_button, 0);
+        lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_HOVERED);
+        lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_FOCUSED);
+        lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_PRESSED);
         return true;
     }
 #endif
