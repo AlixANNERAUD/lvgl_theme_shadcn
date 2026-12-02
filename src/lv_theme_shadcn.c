@@ -174,6 +174,18 @@ lv_theme_shadcn_radius_t lv_theme_shadcn_get_radius(lv_display_t * disp)
     return st ? st->radius : LV_THEME_SHADCN_RADIUS_DEFAULT;
 }
 
+bool lv_theme_shadcn_take_style(lv_obj_t * obj, const lv_style_t * style, lv_style_selector_t selector)
+{
+    /* lv_obj_get_style_enabled logs a warning when the object does not have the style, and LVGL has no other public
+     * test for it. lv_obj_replace_style stays silent and tells whether it replaced anything, so the style is swapped
+     * for an empty placeholder, which is then removed. */
+    lv_style_t placeholder;
+    lv_style_init(&placeholder);
+    if(!lv_obj_replace_style(obj, style, &placeholder, selector)) return false;
+    lv_obj_remove_style(obj, &placeholder, selector);
+    return true;
+}
+
 static void remove_styles(lv_obj_t * obj, lv_style_t * styles, size_t count)
 {
     for(size_t i = 0; i < count; i++) lv_obj_remove_style(obj, &styles[i], LV_PART_MAIN | LV_STATE_ANY);
@@ -230,14 +242,15 @@ void lv_theme_shadcn_set_variant(lv_obj_t * obj, lv_theme_shadcn_variant_t varia
     remove_styles(obj, S(st)->variant, LV_THEME_SHADCN_VARIANT_COUNT);
     remove_styles(obj, S(st)->variant_pressed, LV_THEME_SHADCN_VARIANT_COUNT);
     remove_styles(obj, S(st)->variant_hovered, LV_THEME_SHADCN_VARIANT_COUNT);
-    lv_theme_shadcn_add_variant(st, obj, variant);
     /* Variants carry the medium font and sizes the small one, and nothing else they set overlaps: keep the size
-     * above the variant just added, so a small button keeps its small font whatever order they were set in.
-     * lv_obj_add_style moves a style that is already there to the top. */
+     * above the variant, so a small button keeps its small font whatever order they were set in. The size is taken
+     * off before the variant is added and put back on top after it. */
+    lv_style_t * active_size = NULL;
     for(int i = 0; i < LV_THEME_SHADCN_SIZE_COUNT - 1; i++) {
-        lv_style_t * size = &S(st)->size[i];
-        if(!lv_obj_get_style_enabled(obj, size, 0)) continue;
-        lv_obj_add_style(obj, size, 0);
+        if(!lv_theme_shadcn_take_style(obj, &S(st)->size[i], 0)) continue;
+        active_size = &S(st)->size[i];
         break;
     }
+    lv_theme_shadcn_add_variant(st, obj, variant);
+    if(active_size) lv_obj_add_style(obj, active_size, 0);
 }

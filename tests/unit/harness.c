@@ -3,6 +3,7 @@
 int harness_failures;
 
 static lv_display_t * display;
+static int warnings;
 static uint8_t draw_buffer[480 * 40 * 4];
 
 static void flush_cb(lv_display_t * disp, const lv_area_t * area, uint8_t * px_map)
@@ -30,9 +31,17 @@ const lv_theme_shadcn_fonts_t * harness_fonts(void)
     return &fonts;
 }
 
+static void log_cb(lv_log_level_t level, const char * buf)
+{
+    if(level >= LV_LOG_LEVEL_WARN) warnings++;
+    fputs(buf, stdout);
+}
+
 void harness_begin(const lv_theme_shadcn_palette_t * palette)
 {
     lv_init();
+    warnings = 0;
+    lv_log_register_print_cb(log_cb);
     display = harness_create_display();
     if(palette) lv_theme_shadcn_init(display, palette, harness_fonts(), LV_THEME_SHADCN_FLAG_NONE);
 }
@@ -54,6 +63,11 @@ void harness_settle(void)
 lv_display_t * harness_display(void)
 {
     return display;
+}
+
+int harness_warning_count(void)
+{
+    return warnings;
 }
 
 int harness_result(void)

@@ -36,7 +36,7 @@ void lv_theme_shadcn_set_role(lv_obj_t * obj, lv_theme_shadcn_role_t role)
     if(role == LV_THEME_SHADCN_ROLE_RADIO && !checkbox) return;
     lv_theme_shadcn_stop_pulse(obj);
     lv_style_t * radio = &S(st)->role[LV_THEME_SHADCN_ROLE_RADIO - 1];
-    bool was_radio = lv_obj_get_style_enabled(obj, radio, LV_PART_INDICATOR);
+    bool was_radio = lv_theme_shadcn_take_style(obj, radio, LV_PART_INDICATOR);
     for(int i = 0; i < LV_THEME_SHADCN_ROLE_COUNT - 1; i++) {
         lv_obj_remove_style(obj, &S(st)->role[i], LV_PART_ANY | LV_STATE_ANY);
     }

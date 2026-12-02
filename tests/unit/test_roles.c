@@ -563,6 +563,10 @@ static void radio_role_is_for_checkboxes_and_can_be_removed(void)
     CHECK(lv_obj_get_style_radius(cb, LV_PART_INDICATOR) != LV_RADIUS_CIRCLE);
     CHECK_COLOR(lv_obj_get_style_border_color(cb, LV_PART_INDICATOR), palette()->primary);
     CHECK(lv_obj_get_style_bg_image_src(cb, LV_PART_INDICATOR) != NULL);
+    lv_theme_shadcn_set_role(cb, LV_THEME_SHADCN_ROLE_RADIO);
+    lv_theme_shadcn_set_role(cb, LV_THEME_SHADCN_ROLE_BADGE);
+    CHECK(!lv_obj_is_radio_button(cb));
+    CHECK_INT(harness_warning_count(), 0);
 }
 
 int main(void)
