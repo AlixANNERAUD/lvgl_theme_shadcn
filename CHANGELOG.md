@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/compare/v0.5.0...v0.5.1) - 2026-12-02
+
+### Added
+
+- make the message box close button a small muted icon button ([#23](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/pull/23))
+
+### Fixed
+
+- stop logging a warning for each size style that an object does not have ([#21](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/pull/21))
+- add line spacing to message box text and card descriptions ([#22](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/pull/22))
+
 ## [0.5.0](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/compare/v0.4.0...v0.5.0) - 2026-11-19
 
 ### Added
