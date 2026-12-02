@@ -36,7 +36,15 @@ bool lv_theme_shadcn_apply_overlays(lv_theme_shadcn_state_t * st, lv_obj_t * obj
         return true;
     }
     if(lv_obj_check_type(obj, &lv_msgbox_header_button_class)) {
+        /* shadcn's dialog close control is a small icon button. The smallest icon size keeps it square, and
+         * add_size gives it an extended click area of (touch target - size) / 2 on each side. The header has no
+         * padding and the button sits at its right edge, so LVGL finds the extended area only where it lies
+         * inside the header: to the left, and above and below up to the header's height. The close styles (normal
+         * font, opacity) come after the variant and the size, so their font wins. The disabled style (50 percent)
+         * is more specific than the 70 percent. */
         lv_theme_shadcn_add_button(st, obj, LV_THEME_SHADCN_VARIANT_GHOST);
+        lv_theme_shadcn_add_size(st, obj, LV_THEME_SHADCN_SIZE_ICON_SM);
+        lv_theme_shadcn_add_close_styles(st, obj);
         return true;
     }
 #endif
