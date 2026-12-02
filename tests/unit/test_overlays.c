@@ -65,6 +65,14 @@ static lv_obj_t * close_button(void)
     return close;
 }
 
+static const lv_font_t * symbol_font(lv_obj_t * button)
+{
+    return lv_obj_get_style_text_font(lv_obj_get_child(button, 0), LV_PART_MAIN);
+}
+
+/* Counts the points left of the object, on its middle line, that lv_obj_hit_test accepts. The test looks at the
+ * object only: lv_indev_search_obj reaches a child only for points inside its parent, so the part of the extended
+ * area outside the header is not reachable. */
 static int32_t touch_extra(lv_obj_t * obj)
 {
     lv_area_t a;
@@ -85,7 +93,7 @@ static void close_button_is_a_small_square(void)
     CHECK_INT(lv_obj_get_width(close), dp(32));
     CHECK_INT(lv_obj_get_height(close), dp(32));
     CHECK_INT(touch_extra(close), (dp(48) - dp(32)) / 2);
-    CHECK(lv_obj_get_style_text_font(close, LV_PART_MAIN) == harness_fonts()->normal);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
     CHECK_INT(lv_obj_get_style_bg_opa(close, LV_PART_MAIN), LV_OPA_TRANSP);
 }
 
@@ -115,6 +123,22 @@ static void close_button_takes_a_size(void)
     CHECK_INT(lv_obj_get_height(close), dp(48));
     CHECK_INT(touch_extra(close), 0);
     CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
+
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_SM);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_ICON_SM);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
+}
+
+static void close_button_keeps_its_font_with_a_variant(void)
+{
+    lv_obj_t * close = close_button();
+    lv_theme_shadcn_set_variant(close, LV_THEME_SHADCN_VARIANT_DESTRUCTIVE);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_ICON_SM);
+    CHECK(symbol_font(close) == harness_fonts()->normal);
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
 }
 
 static void custom_header_buttons_are_small_too(void)
@@ -124,6 +148,20 @@ static void custom_header_buttons_are_small_too(void)
     lv_obj_update_layout(mb);
     CHECK_INT(lv_obj_get_style_opa(custom, LV_PART_MAIN), LV_OPA_70);
     CHECK_INT(lv_obj_get_width(custom), dp(32));
+    CHECK(symbol_font(custom) == harness_fonts()->normal);
+}
+
+static void custom_header_button_with_a_label_works(void)
+{
+    lv_obj_t * mb = lv_msgbox_create(NULL);
+    lv_obj_t * custom = lv_msgbox_add_header_button(mb, NULL);
+    lv_obj_t * label = lv_label_create(custom);
+    lv_label_set_text(label, "Help");
+    lv_obj_update_layout(mb);
+    CHECK_INT(lv_obj_get_style_opa(custom, LV_PART_MAIN), LV_OPA_70);
+    CHECK_INT(lv_obj_get_width(custom), dp(32));
+    /* Only the image of a header button gets the symbol font: a label takes the font of the size style. */
+    CHECK(lv_obj_get_style_text_font(label, LV_PART_MAIN) == harness_fonts()->small);
 }
 
 int main(void)
@@ -134,6 +172,8 @@ int main(void)
     RUN(close_button_is_a_small_square);
     RUN(close_button_is_muted_until_used);
     RUN(close_button_takes_a_size);
+    RUN(close_button_keeps_its_font_with_a_variant);
     RUN(custom_header_buttons_are_small_too);
+    RUN(custom_header_button_with_a_label_works);
     return harness_result();
 }

@@ -119,6 +119,7 @@ typedef struct {
     lv_style_t msgbox_content;
     lv_style_t msgbox_footer;
     lv_style_t close_button;
+    lv_style_t close_icon;
     lv_style_t close_button_active;
     lv_style_t variant[LV_THEME_SHADCN_VARIANT_COUNT];
     lv_style_t variant_pressed[LV_THEME_SHADCN_VARIANT_COUNT];
