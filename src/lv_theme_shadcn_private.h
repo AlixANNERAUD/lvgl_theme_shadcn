@@ -116,6 +116,7 @@ typedef struct {
     lv_style_t chart_series;
     lv_style_t backdrop;
     lv_style_t msgbox;
+    lv_style_t msgbox_content;
     lv_style_t msgbox_footer;
     lv_style_t variant[LV_THEME_SHADCN_VARIANT_COUNT];
     lv_style_t variant_pressed[LV_THEME_SHADCN_VARIANT_COUNT];

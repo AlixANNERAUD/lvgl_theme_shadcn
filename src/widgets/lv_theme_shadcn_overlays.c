@@ -23,6 +23,7 @@ bool lv_theme_shadcn_apply_overlays(lv_theme_shadcn_state_t * st, lv_obj_t * obj
     if(lv_obj_check_type(obj, &lv_msgbox_content_class)) {
         lv_obj_add_style(obj, &S(st)->transparent, 0);
         lv_obj_add_style(obj, &S(st)->text_muted, 0);
+        lv_obj_add_style(obj, &S(st)->msgbox_content, 0);
         lv_obj_add_style(obj, &S(st)->scrollbar, LV_PART_SCROLLBAR);
         return true;
     }
