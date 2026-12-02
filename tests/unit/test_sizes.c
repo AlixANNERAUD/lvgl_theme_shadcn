@@ -113,6 +113,48 @@ static void size_and_variant_are_independent(void)
     CHECK_INT(lv_obj_get_style_border_width(btn, LV_PART_MAIN), dp(1));
 }
 
+static void size_stays_above_variant(void)
+{
+    lv_obj_t * btn = labelled_button();
+    lv_theme_shadcn_set_size(btn, LV_THEME_SHADCN_SIZE_SM);
+    CHECK(lv_obj_get_style_text_font(btn, LV_PART_MAIN) == harness_fonts()->small);
+    lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_GHOST);
+    lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_DESTRUCTIVE);
+    CHECK(lv_obj_get_style_text_font(btn, LV_PART_MAIN) == harness_fonts()->small);
+    CHECK_INT(lv_obj_get_style_pad_left(btn, LV_PART_MAIN), dp(12));
+    lv_theme_shadcn_set_size(btn, LV_THEME_SHADCN_SIZE_DEFAULT);
+    lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_OUTLINE);
+    CHECK(lv_obj_get_style_text_font(btn, LV_PART_MAIN) == harness_fonts()->normal);
+    CHECK_INT(lv_obj_get_style_pad_left(btn, LV_PART_MAIN), dp(16));
+}
+
+static void setters_leave_one_style_and_log_nothing(void)
+{
+    lv_obj_t * btn = labelled_button();
+    static const lv_theme_shadcn_size_t sizes[] = {
+        LV_THEME_SHADCN_SIZE_SM, LV_THEME_SHADCN_SIZE_ICON, LV_THEME_SHADCN_SIZE_ICON_SM, LV_THEME_SHADCN_SIZE_LG,
+        LV_THEME_SHADCN_SIZE_ICON_LG, LV_THEME_SHADCN_SIZE_DEFAULT
+    };
+    for(size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++) {
+        lv_theme_shadcn_set_size(btn, sizes[i]);
+        lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_OUTLINE);
+        lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_DEFAULT);
+    }
+    /* A size left behind would show: ICON sets a width and SM the small font, and the default size sets neither. */
+    lv_obj_update_layout(btn);
+    CHECK(lv_obj_get_width(btn) != dp(40));
+    CHECK(lv_obj_get_style_text_font(btn, LV_PART_MAIN) == harness_fonts()->normal);
+    CHECK_INT(lv_obj_get_height(btn), dp(40));
+    CHECK_INT(lv_obj_get_style_pad_left(btn, LV_PART_MAIN), dp(16));
+
+    lv_obj_t * box = lv_obj_create(lv_screen_active());
+    lv_theme_shadcn_set_surface(box, LV_THEME_SHADCN_SURFACE_MUTED);
+    lv_theme_shadcn_set_surface(box, LV_THEME_SHADCN_SURFACE_TRANSPARENT);
+    lv_theme_shadcn_set_surface(box, LV_THEME_SHADCN_SURFACE_CARD);
+    CHECK_COLOR(lv_obj_get_style_bg_color(box, LV_PART_MAIN), lv_theme_shadcn_palette_zinc_dark()->card);
+    CHECK_INT(harness_warning_count(), 0);
+}
+
 static void size_survives_rebuilds(void)
 {
     lv_obj_t * btn = labelled_button();
@@ -179,6 +221,8 @@ int main(void)
     RUN(icon_buttons_are_square);
     RUN(sizes_replace_each_other);
     RUN(size_and_variant_are_independent);
+    RUN(size_stays_above_variant);
+    RUN(setters_leave_one_style_and_log_nothing);
     RUN(size_survives_rebuilds);
     RUN(dropdown_takes_sizes);
     RUN(invalid_size_and_foreign_display_are_ignored);

@@ -163,5 +163,6 @@ void lv_theme_shadcn_set_touch_target(lv_theme_shadcn_state_t * st, lv_obj_t * o
 int32_t lv_theme_shadcn_size_height(const lv_theme_shadcn_state_t * st, lv_theme_shadcn_size_t size);
 void lv_theme_shadcn_set_toggle_touch_target(lv_obj_t * obj);
 void lv_theme_shadcn_stop_pulse(lv_obj_t * obj);
+bool lv_theme_shadcn_take_style(lv_obj_t * obj, const lv_style_t * style, lv_style_selector_t selector);
 
 #endif

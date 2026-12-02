@@ -12,6 +12,7 @@ void harness_settle(void);
 lv_display_t * harness_display(void);
 const lv_theme_shadcn_fonts_t * harness_fonts(void);
 lv_display_t * harness_create_display(void);
+int harness_warning_count(void);
 int harness_result(void);
 
 #define CHECK(cond) do { if(!(cond)) { printf("  %s:%d: CHECK(%s) failed\n", __FILE__, __LINE__, #cond); harness_failures++; } } while(0)
