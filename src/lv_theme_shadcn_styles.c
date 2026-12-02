@@ -484,10 +484,11 @@ static void build_overlays(lv_theme_shadcn_state_t * st)
 
     /* shadcn's dialog close control: a 16 px icon at 70 percent opacity, at full opacity when hovered, focused or
      * pressed. The body font is the nearest to 16 px: the header's large font makes the symbol heavy, and the small
-     * font of the icon size makes it tiny. The font is a style of the icon image, not of the button: the size and
-     * variant styles of the button (set_size, set_variant) would then override it. */
+     * font of the icon size makes it tiny. The font is a style of the button, which the symbol inherits. The size
+     * and variant styles of the button set a font too, so the close styles must come after them (see
+     * raise_close_styles). */
     lv_style_set_opa(&s->close_button, LV_OPA_70);
-    lv_style_set_text_font(&s->close_icon, st->fonts.normal);
+    lv_style_set_text_font(&s->close_button, st->fonts.normal);
     lv_style_set_opa(&s->close_button_active, LV_OPA_COVER);
 
     lv_style_set_bg_opa(&s->msgbox_footer, LV_OPA_TRANSP);

@@ -141,6 +141,46 @@ static void close_button_keeps_its_font_with_a_variant(void)
     CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
 }
 
+static void close_button_font_beats_the_medium_variant_font(void)
+{
+    /* With a medium font, every variant sets it, and the size styles set the small one. The font of the close
+     * button must win over both. */
+    static const lv_theme_shadcn_fonts_t medium_fonts = {
+        .small = &lv_font_montserrat_12,
+        .normal = &lv_font_montserrat_14,
+        .large = &lv_font_montserrat_20,
+        .medium = &lv_font_montserrat_24,
+    };
+    lv_theme_shadcn_init(harness_display(), dark(), &medium_fonts, LV_THEME_SHADCN_FLAG_NONE);
+    lv_obj_t * close = close_button();
+    CHECK(symbol_font(close) == &lv_font_montserrat_14);
+    lv_theme_shadcn_set_variant(close, LV_THEME_SHADCN_VARIANT_OUTLINE);
+    CHECK(symbol_font(close) == &lv_font_montserrat_14);
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_SM);
+    CHECK(symbol_font(close) == &lv_font_montserrat_14);
+    lv_theme_shadcn_set_variant(close, LV_THEME_SHADCN_VARIANT_DESTRUCTIVE);
+    CHECK(symbol_font(close) == &lv_font_montserrat_14);
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+    lv_obj_add_state(close, LV_STATE_HOVERED);
+    harness_settle();
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_COVER);
+}
+
+static void close_button_takes_the_font_of_the_application(void)
+{
+    lv_obj_t * close = close_button();
+    lv_obj_set_style_text_font(close, &lv_font_montserrat_28, LV_PART_MAIN);
+    CHECK(symbol_font(close) == &lv_font_montserrat_28);
+    /* A local style beats every theme style, also after the theme styles are added again on top. */
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_SM);
+    CHECK(symbol_font(close) == &lv_font_montserrat_28);
+    lv_theme_shadcn_set_variant(close, LV_THEME_SHADCN_VARIANT_DESTRUCTIVE);
+    CHECK(symbol_font(close) == &lv_font_montserrat_28);
+    lv_theme_shadcn_set_size(close, LV_THEME_SHADCN_SIZE_ICON_SM);
+    CHECK(symbol_font(close) == &lv_font_montserrat_28);
+    CHECK_INT(lv_obj_get_style_opa(close, LV_PART_MAIN), LV_OPA_70);
+}
+
 static void custom_header_buttons_are_small_too(void)
 {
     lv_obj_t * mb = lv_msgbox_create(NULL);
@@ -151,7 +191,7 @@ static void custom_header_buttons_are_small_too(void)
     CHECK(symbol_font(custom) == harness_fonts()->normal);
 }
 
-static void custom_header_button_with_a_label_works(void)
+static void label_in_a_header_button_takes_the_normal_font(void)
 {
     lv_obj_t * mb = lv_msgbox_create(NULL);
     lv_obj_t * custom = lv_msgbox_add_header_button(mb, NULL);
@@ -160,8 +200,9 @@ static void custom_header_button_with_a_label_works(void)
     lv_obj_update_layout(mb);
     CHECK_INT(lv_obj_get_style_opa(custom, LV_PART_MAIN), LV_OPA_70);
     CHECK_INT(lv_obj_get_width(custom), dp(32));
-    /* Only the image of a header button gets the symbol font: a label takes the font of the size style. */
-    CHECK(lv_obj_get_style_text_font(label, LV_PART_MAIN) == harness_fonts()->small);
+    /* The label inherits the font of the button, which is the normal font. It is not the small font of the size
+     * style, and not the large font of the header, which the label inherited before the close styles. */
+    CHECK(lv_obj_get_style_text_font(label, LV_PART_MAIN) == harness_fonts()->normal);
 }
 
 int main(void)
@@ -173,7 +214,9 @@ int main(void)
     RUN(close_button_is_muted_until_used);
     RUN(close_button_takes_a_size);
     RUN(close_button_keeps_its_font_with_a_variant);
+    RUN(close_button_font_beats_the_medium_variant_font);
+    RUN(close_button_takes_the_font_of_the_application);
     RUN(custom_header_buttons_are_small_too);
-    RUN(custom_header_button_with_a_label_works);
+    RUN(label_in_a_header_button_takes_the_normal_font);
     return harness_result();
 }

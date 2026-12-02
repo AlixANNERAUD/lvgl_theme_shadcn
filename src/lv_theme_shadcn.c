@@ -191,6 +191,34 @@ static void remove_styles(lv_obj_t * obj, lv_style_t * styles, size_t count)
     for(size_t i = 0; i < count; i++) lv_obj_remove_style(obj, &styles[i], LV_PART_MAIN | LV_STATE_ANY);
 }
 
+void lv_theme_shadcn_add_close_styles(lv_theme_shadcn_state_t * st, lv_obj_t * obj)
+{
+    lv_obj_add_style(obj, &S(st)->close_button, 0);
+    lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_HOVERED);
+    lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_FOCUSED);
+    lv_obj_add_style(obj, &S(st)->close_button_active, LV_STATE_PRESSED);
+}
+
+/* The close styles set the normal font. The size styles set the small font, and the variant styles the medium font.
+ * Styles that come later win, so the close styles must come after both. A header button gets them from the theme
+ * (apply_overlays). When the application changes the size or the variant, this function takes them off and adds
+ * them back on top. It adds them back only if the object had them, so an application that removed them does not
+ * get them again. */
+static void raise_close_styles(lv_theme_shadcn_state_t * st, lv_obj_t * obj)
+{
+#if LV_USE_MSGBOX
+    if(!lv_obj_check_type(obj, &lv_msgbox_header_button_class)) return;
+    if(!lv_theme_shadcn_take_style(obj, &S(st)->close_button, 0)) return;
+    lv_theme_shadcn_take_style(obj, &S(st)->close_button_active, LV_STATE_HOVERED);
+    lv_theme_shadcn_take_style(obj, &S(st)->close_button_active, LV_STATE_FOCUSED);
+    lv_theme_shadcn_take_style(obj, &S(st)->close_button_active, LV_STATE_PRESSED);
+    lv_theme_shadcn_add_close_styles(st, obj);
+#else
+    LV_UNUSED(st);
+    LV_UNUSED(obj);
+#endif
+}
+
 void lv_theme_shadcn_add_size(lv_theme_shadcn_state_t * st, lv_obj_t * obj, lv_theme_shadcn_size_t size)
 {
     if(size != LV_THEME_SHADCN_SIZE_DEFAULT) lv_obj_add_style(obj, &S(st)->size[size - 1], 0);
@@ -204,6 +232,7 @@ void lv_theme_shadcn_set_size(lv_obj_t * obj, lv_theme_shadcn_size_t size)
     if(st == NULL || (int)size < 0 || size >= LV_THEME_SHADCN_SIZE_COUNT) return;
     remove_styles(obj, S(st)->size, LV_THEME_SHADCN_SIZE_COUNT - 1);
     lv_theme_shadcn_add_size(st, obj, size);
+    raise_close_styles(st, obj);
 }
 
 void lv_theme_shadcn_set_surface(lv_obj_t * obj, lv_theme_shadcn_surface_t surface)
@@ -258,4 +287,5 @@ void lv_theme_shadcn_set_variant(lv_obj_t * obj, lv_theme_shadcn_variant_t varia
     }
     lv_theme_shadcn_add_variant(st, obj, variant);
     if(active_size) lv_obj_add_style(obj, active_size, 0);
+    raise_close_styles(st, obj);
 }

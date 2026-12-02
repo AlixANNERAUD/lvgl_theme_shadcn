@@ -119,7 +119,6 @@ typedef struct {
     lv_style_t msgbox_content;
     lv_style_t msgbox_footer;
     lv_style_t close_button;
-    lv_style_t close_icon;
     lv_style_t close_button_active;
     lv_style_t variant[LV_THEME_SHADCN_VARIANT_COUNT];
     lv_style_t variant_pressed[LV_THEME_SHADCN_VARIANT_COUNT];
@@ -163,6 +162,7 @@ bool lv_theme_shadcn_apply_ranges(lv_theme_shadcn_state_t * st, lv_obj_t * obj, 
 bool lv_theme_shadcn_apply_collections(lv_theme_shadcn_state_t * st, lv_obj_t * obj, lv_obj_t * parent);
 bool lv_theme_shadcn_apply_overlays(lv_theme_shadcn_state_t * st, lv_obj_t * obj, lv_obj_t * parent);
 bool lv_theme_shadcn_apply_inputs(lv_theme_shadcn_state_t * st, lv_obj_t * obj, lv_obj_t * parent);
+void lv_theme_shadcn_add_close_styles(lv_theme_shadcn_state_t * st, lv_obj_t * obj);
 void lv_theme_shadcn_add_size(lv_theme_shadcn_state_t * st, lv_obj_t * obj, lv_theme_shadcn_size_t size);
 void lv_theme_shadcn_set_touch_target(lv_theme_shadcn_state_t * st, lv_obj_t * obj);
 int32_t lv_theme_shadcn_size_height(const lv_theme_shadcn_state_t * st, lv_theme_shadcn_size_t size);
