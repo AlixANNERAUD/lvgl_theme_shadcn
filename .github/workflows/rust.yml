@@ -72,10 +72,15 @@ jobs:
 
   msrv:
     runs-on: ubuntu-latest
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@1.88
+      - uses: dtolnay/rust-toolchain@1.85
+
+      - name: Resolve dependencies
+        run: cargo generate-lockfile
 
       - name: Install libclang
         run: sudo apt-get update && sudo apt-get install -y libclang-dev
