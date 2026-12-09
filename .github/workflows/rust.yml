@@ -73,7 +73,10 @@ jobs:
   msrv:
     runs-on: ubuntu-latest
     env:
-      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+      # Resolver 3 selects older dependency releases for an old toolchain by
+      # default. "allow" keeps the latest releases, so this job fails when a
+      # dependency update needs a newer Rust than the declared rust-version.
+      CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: allow
     steps:
       - uses: actions/checkout@v4
 
