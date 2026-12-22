@@ -488,3 +488,8 @@ skeletons still. `scripts/import-theme.py --lang rust` generates `Palette` const
 ## License
 
 MIT, see [LICENSE](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/blob/main/LICENSE).
+
+---
+
+Developed by [Alix ANNERAUD](https://alix.anneraud.fr).
+The [project page](https://alix.anneraud.fr/projects/lvgl-theme-shadcn) explains the design choices.
