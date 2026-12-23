@@ -17,7 +17,7 @@ static void default_radius_matches_shadcn(void)
     CHECK_INT(lv_obj_get_style_radius(btn, LV_PART_MAIN), dp(8));
     CHECK_INT(lv_obj_get_style_radius(cb, LV_PART_INDICATOR), dp(6));
     CHECK_INT(lv_obj_get_style_radius(ta, LV_PART_MAIN), dp(8));
-    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(10));
+    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(14));
 }
 
 static void set_radius_restyles_existing_objects(void)
@@ -39,11 +39,11 @@ static void set_radius_restyles_existing_objects(void)
     CHECK_INT(lv_obj_get_style_radius(card, LV_PART_MAIN), dp(22));
     CHECK_INT(lv_obj_get_style_radius(btn, LV_PART_MAIN), dp(13));
     CHECK_INT(lv_obj_get_style_radius(cb, LV_PART_INDICATOR), dp(10));
-    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(16));
+    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(22));
 
     lv_theme_shadcn_set_radius(harness_display(), LV_THEME_SHADCN_RADIUS_SM);
     CHECK_INT(lv_obj_get_style_radius(btn, LV_PART_MAIN), dp(4));
-    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(5));
+    CHECK_INT(lv_obj_get_style_radius(mb, LV_PART_MAIN), dp(7));
 
     lv_theme_shadcn_set_radius(harness_display(), LV_THEME_SHADCN_RADIUS_DEFAULT);
     CHECK_INT(lv_obj_get_style_radius(btn, LV_PART_MAIN), dp(8));

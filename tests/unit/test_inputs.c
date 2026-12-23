@@ -8,7 +8,7 @@ static const lv_theme_shadcn_palette_t * dark(void)
 static void textarea_input_box(void)
 {
     lv_obj_t * ta = lv_textarea_create(lv_screen_active());
-    CHECK_COLOR(lv_obj_get_style_bg_color(ta, LV_PART_MAIN), dark()->background);
+    CHECK_COLOR(lv_obj_get_style_bg_color(ta, LV_PART_MAIN), lv_color_mix(dark()->input, dark()->background, LV_OPA_30));
     CHECK_COLOR(lv_obj_get_style_border_color(ta, LV_PART_MAIN), dark()->input);
     CHECK_COLOR(lv_obj_get_style_text_color(ta, LV_PART_TEXTAREA_PLACEHOLDER), dark()->muted_fg);
     CHECK_COLOR(lv_obj_get_style_bg_color(ta, LV_PART_SELECTED), dark()->accent);
@@ -102,20 +102,21 @@ static void dropdown_list_spaces_options(void)
     lv_dropdown_set_options_static(dd, "One\nTwo\nThree");
     lv_dropdown_open(dd);
     lv_obj_t * list = lv_dropdown_get_list(dd);
-    int32_t sm = lv_display_dpx(harness_display(), 8);
-    CHECK_INT(lv_obj_get_style_pad_left(list, LV_PART_MAIN), sm);
-    CHECK_INT(lv_obj_get_style_pad_right(list, LV_PART_MAIN), sm);
-    CHECK_INT(lv_obj_get_style_pad_top(list, LV_PART_MAIN), sm);
-    CHECK_INT(lv_obj_get_style_pad_bottom(list, LV_PART_MAIN), sm);
-    CHECK_INT(lv_obj_get_style_text_line_space(list, LV_PART_MAIN), lv_display_dpx(harness_display(), 12));
-    CHECK_INT(lv_obj_get_style_radius(list, LV_PART_SELECTED), lv_display_dpx(harness_display(), 6));
-    CHECK_INT(lv_obj_get_style_border_width(list, LV_PART_SELECTED), 0);
+    int32_t horizontal = lv_display_dpx(harness_display(), 12);
+    int32_t vertical = lv_display_dpx(harness_display(), 16);
+    CHECK_INT(lv_obj_get_style_pad_left(list, LV_PART_MAIN), horizontal);
+    CHECK_INT(lv_obj_get_style_pad_right(list, LV_PART_MAIN), horizontal);
+    CHECK_INT(lv_obj_get_style_pad_top(list, LV_PART_MAIN), vertical);
+    CHECK_INT(lv_obj_get_style_pad_bottom(list, LV_PART_MAIN), vertical);
+    CHECK_INT(lv_obj_get_style_text_line_space(list, LV_PART_MAIN) + lv_font_get_line_height(harness_fonts()->normal), 40);
+    CHECK_INT(lv_obj_get_style_radius(list, LV_PART_SELECTED), lv_display_dpx(harness_display(), 10));
+    CHECK_INT(lv_obj_get_style_border_width(list, LV_PART_SELECTED), lv_display_dpx(harness_display(), 4));
     lv_dropdown_close(dd);
 
     lv_theme_shadcn_init(harness_display(), dark(), harness_fonts(), LV_THEME_SHADCN_FLAG_COMPACT);
     lv_dropdown_open(dd);
-    CHECK_INT(lv_obj_get_style_text_line_space(list, LV_PART_MAIN), lv_display_dpx(harness_display(), 8));
-    CHECK_INT(lv_obj_get_style_pad_left(list, LV_PART_MAIN), lv_display_dpx(harness_display(), 4));
+    CHECK_INT(lv_obj_get_style_text_line_space(list, LV_PART_MAIN) + lv_font_get_line_height(harness_fonts()->normal), 32);
+    CHECK_INT(lv_obj_get_style_pad_left(list, LV_PART_MAIN), lv_display_dpx(harness_display(), 6));
 }
 
 static void dropdown_trigger_has_no_scrollbar(void)
@@ -147,6 +148,12 @@ static void roller_selected_row(void)
     CHECK_COLOR(lv_obj_get_style_text_color(r, LV_PART_SELECTED), dark()->accent_fg);
     CHECK_INT(lv_obj_get_style_text_align(r, LV_PART_MAIN), LV_TEXT_ALIGN_CENTER);
     CHECK(lv_obj_get_style_anim_duration(r, LV_PART_MAIN) > 0);
+    int32_t line_height = lv_font_get_line_height(harness_fonts()->normal);
+    CHECK_INT(lv_obj_get_style_text_line_space(r, LV_PART_MAIN) + line_height, 32);
+    CHECK_INT(lv_obj_get_style_border_width(r, LV_PART_SELECTED), 4);
+    CHECK_INT(lv_obj_get_style_radius(r, LV_PART_SELECTED), 10);
+    lv_theme_shadcn_init(harness_display(), dark(), harness_fonts(), LV_THEME_SHADCN_FLAG_COMPACT);
+    CHECK_INT(lv_obj_get_style_text_line_space(r, LV_PART_MAIN) + line_height, 24);
 }
 
 static void keyboard_keys(void)

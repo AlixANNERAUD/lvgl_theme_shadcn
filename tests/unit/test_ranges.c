@@ -8,11 +8,32 @@ static const lv_theme_shadcn_palette_t * dark(void)
 static void slider_parts(void)
 {
     lv_obj_t * s = lv_slider_create(lv_screen_active());
-    CHECK_COLOR(lv_obj_get_style_bg_color(s, LV_PART_MAIN), dark()->secondary);
+    CHECK_COLOR(lv_obj_get_style_bg_color(s, LV_PART_MAIN), dark()->muted);
     CHECK_COLOR(lv_obj_get_style_bg_color(s, LV_PART_INDICATOR), dark()->primary);
-    CHECK_COLOR(lv_obj_get_style_bg_color(s, LV_PART_KNOB), dark()->background);
+    CHECK_COLOR(lv_obj_get_style_bg_color(s, LV_PART_KNOB), lv_color_white());
     CHECK_COLOR(lv_obj_get_style_border_color(s, LV_PART_KNOB), dark()->primary);
     CHECK_INT(lv_obj_get_style_border_width(s, LV_PART_KNOB), lv_display_dpx(harness_display(), 2));
+}
+
+static void slider_touch_target(void)
+{
+    const int densities[] = { 130, 165, 217 };
+    for(unsigned i = 0; i < sizeof(densities) / sizeof(densities[0]); i++) {
+        lv_display_set_dpi(harness_display(), densities[i]);
+        lv_theme_shadcn_init(harness_display(), dark(), harness_fonts(), LV_THEME_SHADCN_FLAG_NONE);
+        lv_obj_t * slider = lv_slider_create(lv_screen_active());
+        lv_obj_update_layout(slider);
+        CHECK_INT(lv_obj_get_event_count(slider), 0);
+        CHECK_INT(lv_obj_get_height(slider), lv_display_dpx(harness_display(), 6));
+        lv_area_t area;
+        lv_obj_get_click_area(slider, &area);
+        CHECK(lv_area_get_height(&area) >= lv_display_dpx(harness_display(), 48));
+        lv_obj_set_size(slider, 2, 100);
+        lv_obj_update_layout(slider);
+        CHECK_INT(lv_obj_get_event_count(slider), 0);
+        lv_obj_get_click_area(slider, &area);
+        CHECK(lv_area_get_width(&area) >= lv_display_dpx(harness_display(), 48));
+    }
 }
 
 static void bar_parts(void)
@@ -92,6 +113,7 @@ static void slider_disabled_dims(void)
 int main(void)
 {
     RUN(slider_parts);
+    RUN(slider_touch_target);
     RUN(bar_parts);
     RUN(bar_disabled_dims);
     RUN(arc_parts);

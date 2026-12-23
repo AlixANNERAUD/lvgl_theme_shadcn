@@ -56,13 +56,17 @@ static void calendar_draw_cb(lv_event_t * e)
         if(border) border->opa = LV_OPA_TRANSP;
         return;
     }
-    if(highlighted) {
+    if(today || highlighted) {
+        /* Button indices continue across weeks. Only a highlight with two neighbours is inside a range. */
+        bool endpoint = highlighted && (!lv_buttonmatrix_has_button_ctrl(days, id - 1, LV_BUTTONMATRIX_CTRL_CUSTOM_2) ||
+                                        !lv_buttonmatrix_has_button_ctrl(days, id + 1, LV_BUTTONMATRIX_CTRL_CUSTOM_2));
+        lv_color_t color = endpoint ? st->palette.primary : st->palette.muted;
         if(fill) {
-            fill->color = st->palette.primary;
+            fill->color = color;
             fill->opa = LV_OPA_COVER;
         }
-        if(border) border->color = st->palette.primary;
-        if(label) label->color = st->palette.primary_fg;
+        if(border) border->color = color;
+        if(label) label->color = endpoint ? st->palette.primary_fg : st->palette.foreground;
     }
     if(today && border) {
         border->color = st->palette.ring;

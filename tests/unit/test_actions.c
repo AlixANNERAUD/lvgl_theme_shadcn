@@ -95,8 +95,13 @@ static void destructive_variant(void)
 {
     lv_obj_t * btn = lv_button_create(lv_screen_active());
     lv_theme_shadcn_set_variant(btn, LV_THEME_SHADCN_VARIANT_DESTRUCTIVE);
-    CHECK_COLOR(lv_obj_get_style_bg_color(btn, LV_PART_MAIN), dark()->destructive);
-    CHECK_COLOR(lv_obj_get_style_text_color(btn, LV_PART_MAIN), dark()->destructive_fg);
+    CHECK_COLOR(lv_obj_get_style_bg_color(btn, LV_PART_MAIN), lv_color_mix(dark()->destructive, dark()->background, LV_OPA_20));
+    CHECK_COLOR(lv_obj_get_style_text_color(btn, LV_PART_MAIN), dark()->destructive);
+    CHECK_INT(lv_obj_get_style_bg_opa(btn, LV_PART_MAIN), LV_OPA_COVER);
+    const lv_theme_shadcn_palette_t * light = lv_theme_shadcn_palette_zinc_light();
+    lv_theme_shadcn_set_palette(harness_display(), light);
+    CHECK_COLOR(lv_obj_get_style_bg_color(btn, LV_PART_MAIN), lv_color_mix(light->destructive, light->background, LV_OPA_10));
+    CHECK_COLOR(lv_obj_get_style_text_color(btn, LV_PART_MAIN), light->destructive);
 }
 
 static void helpers_ignore_foreign_display(void)

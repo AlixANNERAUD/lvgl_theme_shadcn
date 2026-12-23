@@ -253,7 +253,7 @@ fn theme_lifecycle_and_helpers() {
     assert_eq!(bg_color(&button), Palette::zinc_dark().primary());
 
     unsafe { set_variant(&button, Variant::Destructive) };
-    assert_eq!(bg_color(&button), Palette::zinc_dark().destructive());
+    assert_eq!(bg_color(&button), Color::hex(0x3a1b1d));
     unsafe { set_variant(&button, Variant::Secondary) };
     assert_eq!(bg_color(&button), Palette::zinc_dark().secondary());
     unsafe {

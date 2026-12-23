@@ -143,7 +143,7 @@ static lv_obj_t * labelled_slider(lv_obj_t * parent, const char * title, const c
 {
     lv_obj_t * group = labelled(parent, title, value);
     lv_obj_t * slider = lv_slider_create(group);
-    lv_obj_set_size(slider, lv_pct(100), 8);
+    lv_obj_set_width(slider, lv_pct(100));
     /* Let the knob extend into the gap below the track without moving the next row. */
     int32_t overhang = lv_obj_get_style_pad_bottom(slider, LV_PART_KNOB);
     lv_obj_set_style_pad_bottom(group, overhang, 0);
@@ -459,17 +459,18 @@ static void build_inputs(lv_obj_t * parent)
     lv_dropdown_set_options_static(role, "Developer\nDesigner\nManager");
 #endif
 
-    lv_obj_t * schedule = card(parent, HALF_W, "Schedule", NULL);
+    lv_obj_t * schedule = card(parent, HALF_W, "Weekday", NULL);
+    lv_obj_set_style_pad_row(schedule, SCENE_PAD, 0);
 #if LV_USE_ROLLER
-    lv_obj_t * roller = lv_roller_create(field(schedule, "Day"));
+    lv_obj_t * roller = lv_roller_create(schedule);
     lv_obj_set_width(roller, lv_pct(100));
     lv_roller_set_options(roller, "Mon\nTue\nWed\nThu\nFri", LV_ROLLER_MODE_NORMAL);
-    lv_obj_set_style_text_line_space(roller, 6, 0);
     lv_roller_set_visible_row_count(roller, 5);
     lv_roller_set_selected(roller, 2, LV_ANIM_OFF);
 #endif
 #if LV_USE_SPINBOX
-    lv_obj_t * quantity = box(field(schedule, "Guests"), LV_FLEX_FLOW_ROW, SCENE_PAD);
+    lv_obj_t * quantity = spread_row(schedule);
+    small_text(quantity, "Guests");
 #if LV_USE_BUTTON
     button(quantity, LV_SYMBOL_MINUS, LV_THEME_SHADCN_VARIANT_OUTLINE, 40);
 #endif

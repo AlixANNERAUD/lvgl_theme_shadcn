@@ -34,7 +34,7 @@ Switch between dark and light at runtime, plug in your brand colour, and keep wr
   `h1` to `h4`, `lead`, `muted` and `code` text roles.
 - **Badges, alerts, cards and skeletons.** shadcn's component roles are one `lv_theme_shadcn_set_role` call on a plain
   LVGL object; skeletons pulse unless you ask for reduced motion.
-- **Touch-first.** Controls are 40 dp tall with 48 dp touch targets, clear pressed feedback and a visible focus ring
+- **Touch-first.** Buttons and input fields are 40 dp tall with 48 dp touch targets, clear pressed feedback and a visible focus ring
   for keypad and encoder navigation. Pointer devices get hover feedback, and a compact flag tightens everything for
   small screens.
 - **Cheap to render.** No shadows, blur or gradients: flat fills and 1 dp borders that stay fast on MCUs with small
@@ -282,6 +282,8 @@ lv_theme_shadcn_set_radius(NULL, LV_THEME_SHADCN_RADIUS_LG);
 existing widgets in place. `lv_theme_shadcn_get_radius` returns the active preset, and the gallery has a radius picker
 to try them live.
 
+Dialogs use the same extra large radius as cards. Their titles use the `large` font.
+
 ### Sizes
 
 ```c
@@ -361,10 +363,20 @@ lv_checkbox_set_text(option, "Comfortable");
 lv_theme_shadcn_set_role(option, LV_THEME_SHADCN_ROLE_RADIO);
 ```
 
+### Dropdowns, rollers and calendars
+
+Dropdown rows are 40 dp high. Roller rows are 32 dp high. A taller font increases the row height to fit the text.
+Both widgets inset the selected row and round its corners.
+
+The calendar uses the primary colour for a single highlighted date and both ends of a range.
+Consecutive highlights form a range, even across a week boundary. Dates inside the range use the muted fill.
+Today keeps its ring, including when it is part of a range.
+
 ### Compact mode
 
-Pass `LV_THEME_SHADCN_FLAG_COMPACT` to `lv_theme_shadcn_init` to tighten spacing, shrink controls to 32 dp and
-touch targets to 40 dp, for dense screens or pointer input.
+Pass `LV_THEME_SHADCN_FLAG_COMPACT` to `lv_theme_shadcn_init` to tighten spacing on small screens.
+Buttons, input fields and dropdown rows shrink to 32 dp. Roller rows shrink to 24 dp.
+The compact touch target is 40 dp. Sliders keep a touch target of at least 48 dp.
 
 ## Import your shadcn theme
 

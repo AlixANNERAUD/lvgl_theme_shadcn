@@ -91,6 +91,8 @@ typedef struct {
     lv_style_t led;
     lv_style_t track;
     lv_style_t knob;
+    lv_style_t slider_track;
+    lv_style_t slider_knob;
     lv_style_t arc_track;
     lv_style_t arc_indicator;
     lv_style_t scale_main;
@@ -106,6 +108,7 @@ typedef struct {
     lv_style_t key_pressed;
     lv_style_t key_control;
     lv_style_t roller;
+    lv_style_t roller_option;
     lv_style_t list_text;
     lv_style_t list_button;
     lv_style_t clip_corner;

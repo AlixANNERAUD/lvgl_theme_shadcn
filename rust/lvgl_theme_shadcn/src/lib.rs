@@ -588,7 +588,7 @@ pub struct Fonts {
     pub small: Option<Font>,
     /// Font for body text.
     pub normal: Option<Font>,
-    /// Font for titles.
+    /// Font for titles, including dialog titles.
     pub large: Option<Font>,
     /// Monospace font.
     pub mono: Option<Font>,
@@ -627,7 +627,7 @@ pub struct Flags(u32);
 impl Flags {
     /// No flags.
     pub const NONE: Self = Self(0);
-    /// Smaller paddings and sizes for small displays.
+    /// Reduce spacing. Dropdown rows shrink from 40 to 32 dp. Roller rows shrink from 32 to 24 dp.
     pub const COMPACT: Self = Self(1);
     /// Disables decorative animations such as the [`Role::Skeleton`] pulse.
     pub const REDUCED_MOTION: Self = Self(2);
@@ -672,7 +672,7 @@ pub enum Variant {
     /// Transparent background, with the same hover, pressed and checked colours as [`Variant::Outline`]: shadcn's
     /// default Toggle when checkable.
     Ghost,
-    /// Filled with the destructive colour.
+    /// Destructive text on a tinted background.
     Destructive,
 }
 
@@ -720,7 +720,7 @@ impl From<Surface> for sys::lv_theme_shadcn_surface_t {
 /// Corner radius scale, mirroring shadcn/ui's `--radius` options.
 ///
 /// With `r` the selected radius, widgets use shadcn/ui's derived radii: small elements such as checkboxes `0.6 r`,
-/// controls such as buttons and inputs `0.8 r`, dialogs `r` and cards `1.4 r`. One rem is 16 dp.
+/// controls such as buttons and inputs `0.8 r`, dialogs and cards `1.4 r`. One rem is 16 dp.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Radius {
     /// Square corners (`0`).
