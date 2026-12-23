@@ -138,6 +138,20 @@ static lv_obj_t * labelled(lv_obj_t * parent, const char * title, const char * v
     return group;
 }
 
+#if LV_USE_SLIDER
+static lv_obj_t * labelled_slider(lv_obj_t * parent, const char * title, const char * value)
+{
+    lv_obj_t * group = labelled(parent, title, value);
+    lv_obj_t * slider = lv_slider_create(group);
+    lv_obj_set_size(slider, lv_pct(100), 8);
+    /* Let the knob extend into the gap below the track without moving the next row. */
+    int32_t overhang = lv_obj_get_style_pad_bottom(slider, LV_PART_KNOB);
+    lv_obj_set_style_pad_bottom(group, overhang, 0);
+    lv_obj_set_style_margin_bottom(group, -overhang, 0);
+    return slider;
+}
+#endif
+
 #if LV_USE_CHART
 static lv_color_t chart_color(lv_obj_t * obj, int index, lv_palette_t fallback)
 {
@@ -214,8 +228,7 @@ static void build_showcase(lv_obj_t * parent)
     switch_row(devices, LV_SYMBOL_BELL, "Alerts", LV_STATE_CHECKED);
 #endif
 #if LV_USE_SLIDER
-    lv_obj_t * slider = lv_slider_create(labelled(devices, "Brightness", "72%"));
-    lv_obj_set_size(slider, lv_pct(100), 8);
+    lv_obj_t * slider = labelled_slider(devices, "Brightness", "72%");
     lv_slider_set_value(slider, 72, LV_ANIM_OFF);
 #endif
 
@@ -378,12 +391,10 @@ static void build_ranges(lv_obj_t * parent)
     lv_obj_t * linear = card(parent, HALF_W, "Audio", "Output level and storage.");
     lv_obj_set_style_pad_row(linear, 16, 0);
 #if LV_USE_SLIDER
-    lv_obj_t * volume = lv_slider_create(labelled(linear, "Volume", "60%"));
-    lv_obj_set_size(volume, lv_pct(100), 8);
+    lv_obj_t * volume = labelled_slider(linear, "Volume", "60%");
     lv_slider_set_value(volume, 60, LV_ANIM_OFF);
 
-    lv_obj_t * band = lv_slider_create(labelled(linear, "Band", "20 - 80 Hz"));
-    lv_obj_set_size(band, lv_pct(100), 8);
+    lv_obj_t * band = labelled_slider(linear, "Band", "20 - 80 Hz");
     lv_slider_set_mode(band, LV_SLIDER_MODE_RANGE);
     lv_slider_set_value(band, 80, LV_ANIM_OFF);
     lv_slider_set_start_value(band, 20, LV_ANIM_OFF);
@@ -426,6 +437,7 @@ static void build_inputs(lv_obj_t * parent)
     page_header(parent, "Inputs", "Text, selects and pickers");
 
     lv_obj_t * account = card(parent, HALF_W, "Account", NULL);
+    lv_obj_set_style_pad_row(account, SCENE_PAD, 0);
 #if LV_USE_TEXTAREA
     lv_obj_t * email = lv_textarea_create(field(account, "Email"));
     lv_obj_set_width(email, lv_pct(100));
@@ -439,8 +451,7 @@ static void build_inputs(lv_obj_t * parent)
     lv_textarea_set_text(username, "ab");
     lv_theme_shadcn_set_error(username, true);
     lv_obj_t * hint = muted_text(username_field, "Must be at least 3 characters.");
-    const lv_theme_shadcn_palette_t * palette = palette_of(parent);
-    if(palette) lv_obj_set_style_text_color(hint, palette->destructive, 0);
+    lv_theme_shadcn_set_error(hint, true);
 #endif
 #if LV_USE_DROPDOWN
     lv_obj_t * role = lv_dropdown_create(field(account, "Role"));

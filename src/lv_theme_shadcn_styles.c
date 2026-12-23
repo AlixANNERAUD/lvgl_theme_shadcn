@@ -140,7 +140,8 @@ static void build_surfaces(lv_theme_shadcn_state_t * st)
     lv_style_set_border_color(&s->focused_input, p->ring);
 
     lv_style_set_border_color(&s->error, p->destructive);
-    lv_style_set_text_color(&s->error, p->destructive);
+    lv_style_set_outline_color(&s->error, p->destructive);
+    lv_style_set_text_color(&s->error_text, p->destructive);
 }
 
 static void set_filled(lv_style_t * normal, lv_style_t * pressed, lv_color_t bg, lv_color_t fg)
@@ -368,7 +369,12 @@ static void build_inputs(lv_theme_shadcn_state_t * st)
     lv_style_set_border_opa(&s->input, LV_OPA_COVER);
     lv_style_set_radius(&s->input, m->radius_md);
     lv_style_set_pad_hor(&s->input, m->space_md);
-    lv_style_set_pad_ver(&s->input, m->space_sm);
+    /* LVGL sizes a single line to its content. Split the remaining pixels between the two edges. */
+    int32_t padding = m->control_height - 2 * m->border_width - lv_font_get_line_height(st->fonts.normal);
+    if(padding < 0) padding = 0;
+    lv_style_set_pad_top(&s->input, padding / 2);
+    lv_style_set_pad_bottom(&s->input, padding - padding / 2);
+    lv_style_set_transition(&s->input, &st->transition_dsc);
 
     lv_style_set_text_color(&s->placeholder, p->muted_fg);
 
@@ -378,6 +384,10 @@ static void build_inputs(lv_theme_shadcn_state_t * st)
     lv_style_set_pad_left(&s->cursor, -m->border_width);
     lv_style_set_anim_duration(&s->cursor, 400);
 
+    set_surface(&s->option, p->accent, p->accent_fg);
+    lv_style_set_radius(&s->option, m->radius_sm);
+
+    set_surface(&s->popover_frame, p->popover, p->popover_fg);
     lv_style_set_border_width(&s->popover_frame, m->border_width);
     lv_style_set_border_color(&s->popover_frame, p->border);
     lv_style_set_border_opa(&s->popover_frame, LV_OPA_COVER);
@@ -395,6 +405,7 @@ static void build_inputs(lv_theme_shadcn_state_t * st)
 
     set_surface(&s->key_control, p->input, p->foreground);
 
+    lv_style_set_pad_ver(&s->roller, m->space_sm);
     lv_style_set_text_align(&s->roller, LV_TEXT_ALIGN_CENTER);
     lv_style_set_text_line_space(&s->roller, m->space_md);
     lv_style_set_anim_duration(&s->roller, 200);

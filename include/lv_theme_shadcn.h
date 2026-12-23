@@ -533,10 +533,10 @@ void lv_theme_shadcn_set_surface(lv_obj_t * obj, lv_theme_shadcn_surface_t surfa
 /**
  * @brief Marks an input as invalid or valid.
  *
- * An invalid input gets a destructive border and text colour, also when focused or checked. Ignored when @p obj is
- * NULL or its display has no active shadcn theme.
+ * An invalid input gets a destructive border and focus ring. A label gets destructive text.
+ * The call has no effect if @p obj is NULL or its display has no active shadcn theme.
  *
- * @param obj Input widget such as a text area or dropdown.
+ * @param obj Input widget or message label.
  * @param error true to mark the input invalid, false to clear the error.
  */
 void lv_theme_shadcn_set_error(lv_obj_t * obj, bool error);
