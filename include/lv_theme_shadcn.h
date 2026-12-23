@@ -173,7 +173,7 @@ typedef struct {
     const lv_font_t * small;
     /** Body text. */
     const lv_font_t * normal;
-    /** Titles. */
+    /** Titles, including dialog titles. */
     const lv_font_t * large;
     /** Monospace text, used by ::LV_THEME_SHADCN_TEXT_CODE. */
     const lv_font_t * mono;
@@ -197,7 +197,7 @@ typedef struct {
 typedef enum {
     /** No flags. */
     LV_THEME_SHADCN_FLAG_NONE = 0,
-    /** Smaller paddings and sizes for small displays. */
+    /** Reduce spacing. Dropdown rows shrink from 40 to 32 dp. Roller rows shrink from 32 to 24 dp. */
     LV_THEME_SHADCN_FLAG_COMPACT = 1 << 0,
     /** Disables decorative animations such as the ::LV_THEME_SHADCN_ROLE_SKELETON pulse. */
     LV_THEME_SHADCN_FLAG_REDUCED_MOTION = 1 << 1,
@@ -222,7 +222,7 @@ typedef enum {
      * shadcn's default Toggle when checkable.
      */
     LV_THEME_SHADCN_VARIANT_GHOST,
-    /** Filled with the destructive colour. */
+    /** Destructive text on a tinted background. */
     LV_THEME_SHADCN_VARIANT_DESTRUCTIVE,
 } lv_theme_shadcn_variant_t;
 
@@ -249,7 +249,7 @@ typedef enum {
  * @brief Corner radius scale, mirroring shadcn/ui's @c --radius options.
  *
  * With @c r the selected radius, widgets use shadcn/ui's derived radii: small elements such as checkboxes @c 0.6r,
- * controls such as buttons and inputs @c 0.8r, dialogs @c r and cards @c 1.4r. One rem is 16 dp.
+ * controls such as buttons and inputs @c 0.8r, dialogs and cards @c 1.4r. One rem is 16 dp.
  */
 typedef enum {
     /** Square corners. */

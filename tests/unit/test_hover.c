@@ -76,7 +76,7 @@ static void mouse_hover_follows_shadcn(void)
         { LV_THEME_SHADCN_VARIANT_SECONDARY, lv_color_mix(p->secondary, p->background, LV_OPA_80), p->secondary_fg },
         { LV_THEME_SHADCN_VARIANT_OUTLINE, p->accent, p->accent_fg },
         { LV_THEME_SHADCN_VARIANT_GHOST, p->accent, p->accent_fg },
-        { LV_THEME_SHADCN_VARIANT_DESTRUCTIVE, lv_color_mix(p->destructive, p->background, LV_OPA_90), p->destructive_fg },
+        { LV_THEME_SHADCN_VARIANT_DESTRUCTIVE, lv_color_mix(p->destructive, p->background, LV_OPA_30), p->destructive },
     };
     for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         lv_obj_t * btn = centred_button(cases[i].variant);

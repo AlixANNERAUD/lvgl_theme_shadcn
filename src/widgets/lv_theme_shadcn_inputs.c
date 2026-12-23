@@ -35,7 +35,11 @@ static void dropdown_draw_cb(lv_event_t * e)
 {
     lv_obj_t * obj = lv_event_get_current_target_obj(e);
     lv_draw_label_dsc_t * label = lv_draw_task_get_label_dsc(lv_event_get_draw_task(e));
-    if(!label || label->base.part != LV_PART_MAIN || !lv_theme_shadcn_state_from_obj(obj)) return;
+    if(!label) return;
+    lv_theme_shadcn_state_t * st = lv_theme_shadcn_state_from_obj(obj);
+    if(!st) return;
+    if(label->base.part == LV_PART_INDICATOR) label->color = st->palette.muted_fg;
+    if(label->base.part != LV_PART_MAIN) return;
 
     /* LVGL reserves the symbol width but sets EXPAND on the option. Fit whole characters in that
      * width and place any second line outside the trigger. Leave the option string intact. */
@@ -85,7 +89,7 @@ bool lv_theme_shadcn_apply_inputs(lv_theme_shadcn_state_t * st, lv_obj_t * obj, 
     if(lv_obj_check_type(obj, &lv_roller_class)) {
         add_input(st, obj);
         lv_obj_add_style(obj, &S(st)->roller, 0);
-        lv_obj_add_style(obj, &S(st)->accent, LV_PART_SELECTED);
+        lv_obj_add_style(obj, &S(st)->roller_option, LV_PART_SELECTED);
         return true;
     }
 #endif

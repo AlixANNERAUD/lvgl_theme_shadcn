@@ -1,4 +1,5 @@
 #include "harness.h"
+#include <stdlib.h>
 
 static const lv_theme_shadcn_palette_t * dark(void)
 {
@@ -225,6 +226,7 @@ static lv_color_t highlight_fill;
 static lv_opa_t highlight_opa;
 static bool today_seen;
 static lv_color_t today_border;
+static lv_color_t today_fill;
 
 static void calendar_probe_cb(lv_event_t * e)
 {
@@ -238,6 +240,9 @@ static void calendar_probe_cb(lv_event_t * e)
         highlight_seen = true;
         highlight_fill = fill->color;
         highlight_opa = fill->opa;
+    }
+    if(fill && lv_buttonmatrix_has_button_ctrl(days, base->id1, LV_BUTTONMATRIX_CTRL_CUSTOM_1)) {
+        today_fill = fill->color;
     }
     if(border && lv_buttonmatrix_has_button_ctrl(days, base->id1, LV_BUTTONMATRIX_CTRL_CUSTOM_1)) {
         today_seen = true;
@@ -308,6 +313,69 @@ static void calendar_days(void)
     CHECK_INT(highlight_opa, LV_OPA_COVER);
     CHECK(today_seen);
     CHECK_COLOR(today_border, dark()->ring);
+    CHECK_COLOR(today_fill, dark()->muted);
+}
+
+typedef struct {
+    uint32_t fills;
+    uint32_t labels;
+    bool today_ring;
+} calendar_range_t;
+
+static void calendar_range_cb(lv_event_t * e)
+{
+    lv_obj_t * days = lv_event_get_current_target_obj(e);
+    lv_draw_task_t * task = lv_event_get_draw_task(e);
+    lv_draw_dsc_base_t * base = lv_draw_task_get_draw_dsc(task);
+    if(base->part != LV_PART_ITEMS || !lv_buttonmatrix_has_button_ctrl(days, base->id1, LV_BUTTONMATRIX_CTRL_CUSTOM_2)) return;
+
+    calendar_range_t * range = lv_event_get_user_data(e);
+    int day = atoi(lv_buttonmatrix_get_button_text(days, base->id1));
+    CHECK(day >= 1 && day <= 31);
+    if(day < 1 || day > 31) return;
+    lv_draw_fill_dsc_t * fill = lv_draw_task_get_fill_dsc(task);
+    lv_draw_label_dsc_t * label = lv_draw_task_get_label_dsc(task);
+    lv_draw_border_dsc_t * border = lv_draw_task_get_border_dsc(task);
+    bool interior = day == 11 || day == 25;
+    if(fill) {
+        range->fills |= 1u << day;
+        CHECK_COLOR(fill->color, interior ? dark()->muted : dark()->primary);
+        CHECK_INT(fill->opa, LV_OPA_COVER);
+    }
+    if(label) {
+        range->labels |= 1u << day;
+        CHECK_COLOR(label->color, interior ? dark()->foreground : dark()->primary_fg);
+    }
+    if(border && day == 11) {
+        range->today_ring = true;
+        CHECK_COLOR(border->color, dark()->ring);
+        CHECK_INT(border->opa, LV_OPA_COVER);
+    }
+}
+
+static void calendar_ranges(void)
+{
+    lv_obj_t * cal = lv_calendar_create(lv_screen_active());
+    lv_obj_set_size(cal, 300, 300);
+    lv_calendar_set_today_date(cal, 2026, 10, 11);
+    lv_calendar_set_month_shown(cal, 2026, 10);
+    /* Saturday to Monday spans two weeks. The next pair has no interior date. */
+    static lv_calendar_date_t dates[] = {
+        { 2026, 10, 10 }, { 2026, 10, 11 }, { 2026, 10, 12 },
+        { 2026, 10, 17 }, { 2026, 10, 18 }, { 2026, 10, 20 },
+        { 2026, 10, 24 }, { 2026, 10, 25 }, { 2026, 10, 26 }
+    };
+    lv_calendar_set_highlighted_dates(cal, dates, sizeof(dates) / sizeof(dates[0]));
+    calendar_range_t range = { 0 };
+    lv_obj_t * days = lv_calendar_get_btnmatrix(cal);
+    lv_obj_add_event_cb(days, calendar_range_cb, LV_EVENT_DRAW_TASK_ADDED, &range);
+    lv_refr_now(harness_display());
+    uint32_t expected = 0;
+    for(size_t i = 0; i < sizeof(dates) / sizeof(dates[0]); i++) expected |= 1u << dates[i].day;
+    CHECK_INT(range.fills, expected);
+    CHECK_INT(range.labels, expected);
+    CHECK(range.today_ring);
+    lv_obj_remove_event_cb(days, calendar_range_cb);
 }
 
 static void chart_frame(void)
@@ -340,6 +408,7 @@ int main(void)
     RUN(table_single_row_has_no_divider);
     RUN(table_divider_returns_after_deinit);
     RUN(calendar_days);
+    RUN(calendar_ranges);
     RUN(chart_frame);
     RUN(chart_series_visible);
     RUN(calendar_plain_transparent);

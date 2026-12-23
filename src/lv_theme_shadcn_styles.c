@@ -176,7 +176,13 @@ static void build_actions(lv_theme_shadcn_state_t * st)
 
     set_filled(&s->variant[LV_THEME_SHADCN_VARIANT_DEFAULT], &s->variant_pressed[LV_THEME_SHADCN_VARIANT_DEFAULT], p->primary, p->primary_fg);
     set_filled(&s->variant[LV_THEME_SHADCN_VARIANT_SECONDARY], &s->variant_pressed[LV_THEME_SHADCN_VARIANT_SECONDARY], p->secondary, p->secondary_fg);
-    set_filled(&s->variant[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE], &s->variant_pressed[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE], p->destructive, p->destructive_fg);
+    /* Composite the Vega tints once per palette. All three fills are opaque. */
+    lv_style_t * destructive = &s->variant[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE];
+    set_surface(destructive, lv_color_mix(p->destructive, p->background, p->dark ? LV_OPA_20 : LV_OPA_10),
+                p->destructive);
+    lv_style_set_border_width(destructive, 0);
+    lv_style_set_bg_color(&s->variant_pressed[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE],
+                          lv_color_mix(p->destructive, p->background, p->dark ? LV_OPA_40 : LV_OPA_30));
 
     lv_style_t * outline = &s->variant[LV_THEME_SHADCN_VARIANT_OUTLINE];
     lv_style_set_bg_opa(outline, LV_OPA_TRANSP);
@@ -199,7 +205,7 @@ static void build_actions(lv_theme_shadcn_state_t * st)
     lv_style_set_bg_color(&s->variant_hovered[LV_THEME_SHADCN_VARIANT_SECONDARY],
                           lv_color_mix(p->secondary, p->background, LV_THEME_SHADCN_HOVER_SECONDARY_OPA));
     lv_style_set_bg_color(&s->variant_hovered[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE],
-                          lv_color_mix(p->destructive, p->background, LV_THEME_SHADCN_HOVER_OPA));
+                          lv_color_mix(p->destructive, p->background, p->dark ? LV_OPA_30 : LV_OPA_20));
     set_surface(&s->variant_hovered[LV_THEME_SHADCN_VARIANT_OUTLINE], p->accent, p->accent_fg);
     set_surface(&s->variant_hovered[LV_THEME_SHADCN_VARIANT_GHOST], p->accent, p->accent_fg);
 
@@ -309,24 +315,37 @@ static void build_toggles(lv_theme_shadcn_state_t * st)
     lv_style_set_radius(&s->led, LV_RADIUS_CIRCLE);
 }
 
+static void set_track(lv_style_t * style, lv_color_t color)
+{
+    lv_style_set_bg_color(style, color);
+    lv_style_set_bg_opa(style, LV_OPA_COVER);
+    lv_style_set_radius(style, LV_RADIUS_CIRCLE);
+    lv_style_set_border_width(style, 0);
+}
+
+static void set_knob(lv_style_t * style, const lv_theme_shadcn_state_t * st, lv_color_t color, int32_t padding)
+{
+    lv_style_set_bg_color(style, color);
+    lv_style_set_bg_opa(style, LV_OPA_COVER);
+    lv_style_set_border_width(style, st->metrics.ring_width);
+    lv_style_set_border_color(style, st->palette.primary);
+    lv_style_set_border_opa(style, LV_OPA_COVER);
+    lv_style_set_radius(style, LV_RADIUS_CIRCLE);
+    lv_style_set_pad_all(style, padding);
+}
+
 static void build_ranges(lv_theme_shadcn_state_t * st)
 {
     const lv_theme_shadcn_palette_t * p = &st->palette;
     const lv_theme_shadcn_metrics_t * m = &st->metrics;
     lv_theme_shadcn_styles_t * s = S(st);
 
-    lv_style_set_bg_color(&s->track, p->secondary);
-    lv_style_set_bg_opa(&s->track, LV_OPA_COVER);
-    lv_style_set_radius(&s->track, LV_RADIUS_CIRCLE);
-    lv_style_set_border_width(&s->track, 0);
-
-    lv_style_set_bg_color(&s->knob, p->background);
-    lv_style_set_bg_opa(&s->knob, LV_OPA_COVER);
-    lv_style_set_border_width(&s->knob, m->ring_width);
-    lv_style_set_border_color(&s->knob, p->primary);
-    lv_style_set_border_opa(&s->knob, LV_OPA_COVER);
-    lv_style_set_radius(&s->knob, LV_RADIUS_CIRCLE);
-    lv_style_set_pad_all(&s->knob, m->space_xs);
+    set_track(&s->track, p->secondary);
+    set_track(&s->slider_track, p->muted);
+    lv_style_set_height(&s->slider_track, dp(st, 6));
+    lv_style_set_transition(&s->slider_track, &st->transition_dsc);
+    set_knob(&s->knob, st, p->background, m->space_xs);
+    set_knob(&s->slider_knob, st, lv_color_white(), dp(st, 5));
 
     lv_style_set_arc_color(&s->arc_track, p->secondary);
     lv_style_set_arc_width(&s->arc_track, m->space_sm);
@@ -357,13 +376,26 @@ static void build_ranges(lv_theme_shadcn_state_t * st)
     lv_style_set_line_rounded(&s->line, true);
 }
 
+/* LVGL draws each selection across the full width. Use the surface colour for the inset
+ * and draw the frame last so that the selection cannot cover its vertical edges. */
+static void set_option(lv_style_t * style, const lv_theme_shadcn_state_t * st, lv_color_t surface)
+{
+    const lv_theme_shadcn_metrics_t * m = &st->metrics;
+    set_surface(style, st->palette.accent, st->palette.accent_fg);
+    lv_style_set_radius(style, m->radius_sm + m->space_xs);
+    lv_style_set_border_width(style, m->space_xs);
+    lv_style_set_border_color(style, surface);
+    lv_style_set_border_opa(style, LV_OPA_COVER);
+}
+
 static void build_inputs(lv_theme_shadcn_state_t * st)
 {
     const lv_theme_shadcn_palette_t * p = &st->palette;
     const lv_theme_shadcn_metrics_t * m = &st->metrics;
     lv_theme_shadcn_styles_t * s = S(st);
 
-    set_surface(&s->input, p->background, p->foreground);
+    lv_color_t field = p->dark ? lv_color_mix(p->input, p->background, LV_OPA_30) : p->background;
+    set_surface(&s->input, field, p->foreground);
     lv_style_set_border_width(&s->input, m->border_width);
     lv_style_set_border_color(&s->input, p->input);
     lv_style_set_border_opa(&s->input, LV_OPA_COVER);
@@ -384,17 +416,20 @@ static void build_inputs(lv_theme_shadcn_state_t * st)
     lv_style_set_pad_left(&s->cursor, -m->border_width);
     lv_style_set_anim_duration(&s->cursor, 400);
 
-    set_surface(&s->option, p->accent, p->accent_fg);
-    lv_style_set_radius(&s->option, m->radius_sm);
+    int32_t line_space = m->control_height - lv_font_get_line_height(st->fonts.normal);
+    if(line_space < 0) line_space = 0;
+    set_option(&s->option, st, p->popover);
+    set_option(&s->roller_option, st, field);
 
     set_surface(&s->popover_frame, p->popover, p->popover_fg);
     lv_style_set_border_width(&s->popover_frame, m->border_width);
     lv_style_set_border_color(&s->popover_frame, p->border);
     lv_style_set_border_opa(&s->popover_frame, LV_OPA_COVER);
     lv_style_set_radius(&s->popover_frame, m->radius_md);
-    lv_style_set_pad_hor(&s->popover_frame, m->space_sm);
-    lv_style_set_pad_ver(&s->popover_frame, m->space_sm);
-    lv_style_set_text_line_space(&s->popover_frame, m->space_md);
+    lv_style_set_border_post(&s->popover_frame, true);
+    lv_style_set_pad_hor(&s->popover_frame, m->space_sm + m->space_xs);
+    lv_style_set_pad_ver(&s->popover_frame, (line_space + 1) / 2 + m->space_xs);
+    lv_style_set_text_line_space(&s->popover_frame, line_space);
 
     set_surface(&s->key, p->secondary, p->secondary_fg);
     lv_style_set_radius(&s->key, m->radius_md);
@@ -407,7 +442,9 @@ static void build_inputs(lv_theme_shadcn_state_t * st)
 
     lv_style_set_pad_ver(&s->roller, m->space_sm);
     lv_style_set_text_align(&s->roller, LV_TEXT_ALIGN_CENTER);
-    lv_style_set_text_line_space(&s->roller, m->space_md);
+    lv_style_set_border_post(&s->roller, true);
+    int32_t roller_space = m->control_height_sm - lv_font_get_line_height(st->fonts.normal);
+    lv_style_set_text_line_space(&s->roller, roller_space > 0 ? roller_space : 0);
     lv_style_set_anim_duration(&s->roller, 200);
 }
 
@@ -486,7 +523,7 @@ static void build_overlays(lv_theme_shadcn_state_t * st)
     lv_style_set_border_width(&s->msgbox, m->border_width);
     lv_style_set_border_color(&s->msgbox, p->border);
     lv_style_set_border_opa(&s->msgbox, LV_OPA_COVER);
-    lv_style_set_radius(&s->msgbox, m->radius_lg);
+    lv_style_set_radius(&s->msgbox, m->radius_xl);
     lv_style_set_pad_all(&s->msgbox, m->space_xl);
     lv_style_set_pad_gap(&s->msgbox, m->space_md);
     lv_style_set_shadow_width(&s->msgbox, 0);

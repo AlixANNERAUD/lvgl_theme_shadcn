@@ -139,7 +139,7 @@ static void check_widgets(lv_obj_t * screen, lv_obj_t * card, lv_obj_t * button,
     CHECK_COLOR(lv_obj_get_style_border_color(card, LV_PART_MAIN), p->border);
     CHECK_COLOR(lv_obj_get_style_bg_color(button, LV_PART_MAIN), p->primary);
     CHECK_COLOR(lv_obj_get_style_text_color(button, LV_PART_MAIN), p->primary_fg);
-    CHECK_COLOR(lv_obj_get_style_bg_color(slider, LV_PART_MAIN), p->secondary);
+    CHECK_COLOR(lv_obj_get_style_bg_color(slider, LV_PART_MAIN), p->muted);
     CHECK_COLOR(lv_obj_get_style_bg_color(slider, LV_PART_INDICATOR), p->primary);
     CHECK_COLOR(lv_obj_get_style_border_color(ta, LV_PART_MAIN), p->input);
 }
