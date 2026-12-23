@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- lower the minimum supported Rust version from 1.88 to 1.85
+
 ## [0.5.1](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/compare/v0.5.0...v0.5.1) - 2026-12-02
 
 ### Added
