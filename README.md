@@ -269,7 +269,8 @@ lv_obj_set_flex_flow(toolbar, LV_FLEX_FLOW_ROW);
 lv_theme_shadcn_set_error(textarea, true);
 ```
 
-Draws the border and text in the destructive colour, including while focused or checked; pass `false` to clear it.
+The border and focus ring use the destructive colour. Input text keeps its colour. Apply the same call to a label
+to show an error message in the destructive colour. Pass `false` to clear the error.
 
 ### Radius
 

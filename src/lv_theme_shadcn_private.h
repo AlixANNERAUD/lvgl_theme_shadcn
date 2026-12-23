@@ -76,6 +76,7 @@ typedef struct {
     lv_style_t accent;
     lv_style_t focused_input;
     lv_style_t error;
+    lv_style_t error_text;
     lv_style_t control;
     lv_style_t fill_primary;
     lv_style_t switch_track;
@@ -100,6 +101,7 @@ typedef struct {
     lv_style_t placeholder;
     lv_style_t cursor;
     lv_style_t popover_frame;
+    lv_style_t option;
     lv_style_t key;
     lv_style_t key_pressed;
     lv_style_t key_control;

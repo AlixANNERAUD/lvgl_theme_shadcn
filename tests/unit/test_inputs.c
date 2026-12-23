@@ -25,9 +25,45 @@ static void textarea_error(void)
     lv_obj_add_state(ta, LV_STATE_FOCUSED);
     harness_settle();
     CHECK_COLOR(lv_obj_get_style_border_color(ta, LV_PART_MAIN), dark()->destructive);
+    CHECK_COLOR(lv_obj_get_style_text_color(ta, LV_PART_MAIN), dark()->foreground);
+    lv_obj_add_state(ta, LV_STATE_FOCUS_KEY);
+    CHECK_COLOR(lv_obj_get_style_outline_color(ta, LV_PART_MAIN), dark()->destructive);
     lv_theme_shadcn_set_error(ta, false);
+    CHECK_COLOR(lv_obj_get_style_outline_color(ta, LV_PART_MAIN), dark()->ring);
     harness_settle();
     CHECK_COLOR(lv_obj_get_style_border_color(ta, LV_PART_MAIN), dark()->ring);
+}
+
+static void error_message(void)
+{
+    lv_obj_t * label = lv_label_create(lv_screen_active());
+    lv_theme_shadcn_set_error(label, true);
+    CHECK_COLOR(lv_obj_get_style_text_color(label, LV_PART_MAIN), dark()->destructive);
+    lv_theme_shadcn_set_error(label, false);
+    CHECK_COLOR(lv_obj_get_style_text_color(label, LV_PART_MAIN), dark()->foreground);
+}
+
+static void field_heights(void)
+{
+    const int densities[] = { 130, 165, 217 };
+    for(unsigned i = 0; i < sizeof(densities) / sizeof(densities[0]); i++) {
+        lv_display_set_dpi(harness_display(), densities[i]);
+        lv_theme_shadcn_init(harness_display(), dark(), harness_fonts(), LV_THEME_SHADCN_FLAG_NONE);
+        lv_obj_t * button = lv_button_create(lv_screen_active());
+        lv_obj_t * field = lv_textarea_create(lv_screen_active());
+        lv_textarea_set_one_line(field, true);
+        lv_obj_t * spinbox = lv_spinbox_create(lv_screen_active());
+        lv_obj_t * notes = lv_textarea_create(lv_screen_active());
+        lv_obj_set_height(notes, 93);
+        lv_obj_update_layout(button);
+        CHECK_INT(lv_obj_get_height(button), lv_display_dpx(harness_display(), 40));
+        CHECK_INT(lv_obj_get_height(field), lv_obj_get_height(button));
+        CHECK_INT(lv_obj_get_height(spinbox), lv_obj_get_height(button));
+        CHECK_INT(lv_obj_get_height(notes), 93);
+        lv_area_t area;
+        lv_obj_get_click_area(field, &area);
+        CHECK(lv_area_get_height(&area) >= lv_display_dpx(harness_display(), 48));
+    }
 }
 
 static void dropdown_error_open(void)
@@ -127,6 +163,8 @@ int main(void)
 {
     RUN(textarea_input_box);
     RUN(textarea_error);
+    RUN(error_message);
+    RUN(field_heights);
     RUN(dropdown_error_open);
     RUN(spinbox_matches_textarea);
     RUN(dropdown_and_list);

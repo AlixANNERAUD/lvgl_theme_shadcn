@@ -24,7 +24,7 @@ void lv_theme_shadcn_add_hover_filter(lv_obj_t * obj)
 
 void lv_theme_shadcn_set_touch_target(lv_theme_shadcn_state_t * st, lv_obj_t * obj)
 {
-    int32_t extra = (st->metrics.touch_target - st->metrics.control_height) / 2;
+    int32_t extra = (st->metrics.touch_target - st->metrics.control_height + 1) / 2;
     if(extra > 0) lv_obj_set_ext_click_area(obj, extra);
 }
 

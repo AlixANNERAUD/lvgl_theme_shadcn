@@ -253,6 +253,13 @@ void lv_theme_shadcn_set_error(lv_obj_t * obj, bool error)
 {
     lv_theme_shadcn_state_t * st = lv_theme_shadcn_state_from_obj(obj);
     if(st == NULL) return;
+#if LV_USE_LABEL
+    if(lv_obj_check_type(obj, &lv_label_class)) {
+        lv_obj_remove_style(obj, &S(st)->error_text, 0);
+        if(error) lv_obj_add_style(obj, &S(st)->error_text, 0);
+        return;
+    }
+#endif
     lv_obj_remove_style(obj, &S(st)->error, LV_PART_MAIN | LV_STATE_ANY);
     if(!error) return;
     lv_obj_add_style(obj, &S(st)->error, 0);
