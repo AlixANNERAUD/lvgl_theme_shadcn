@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/compare/v0.5.1...v0.5.2) - 2026-12-23
+
+### Added
+
+- apply the classic Vega style to controls and dialogs ([#29](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/pull/29))
+
+### Fixed
+
+- keep slider knobs and input values visible at each density ([#28](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/pull/28))
+
 ## [0.5.1](https://github.com/AlixANNERAUD/lvgl_theme_shadcn/compare/v0.5.0...v0.5.1) - 2026-12-02
 
 ### Added
