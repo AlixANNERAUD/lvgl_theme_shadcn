@@ -178,8 +178,10 @@ static void build_actions(lv_theme_shadcn_state_t * st)
     set_filled(&s->variant[LV_THEME_SHADCN_VARIANT_SECONDARY], &s->variant_pressed[LV_THEME_SHADCN_VARIANT_SECONDARY], p->secondary, p->secondary_fg);
     /* Composite the Vega tints once per palette. All three fills are opaque. */
     lv_style_t * destructive = &s->variant[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE];
+    /* On a light tint the plain colour has a contrast of about 4 to 1. WCAG 2.1 asks for 4.5 to 1. */
+    lv_color_t destructive_text = p->dark ? p->destructive : lv_color_mix(p->destructive, p->foreground, LV_OPA_80);
     set_surface(destructive, lv_color_mix(p->destructive, p->background, p->dark ? LV_OPA_20 : LV_OPA_10),
-                p->destructive);
+                destructive_text);
     lv_style_set_border_width(destructive, 0);
     lv_style_set_bg_color(&s->variant_pressed[LV_THEME_SHADCN_VARIANT_DESTRUCTIVE],
                           lv_color_mix(p->destructive, p->background, p->dark ? LV_OPA_40 : LV_OPA_30));

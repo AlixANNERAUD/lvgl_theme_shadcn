@@ -101,7 +101,8 @@ static void destructive_variant(void)
     const lv_theme_shadcn_palette_t * light = lv_theme_shadcn_palette_zinc_light();
     lv_theme_shadcn_set_palette(harness_display(), light);
     CHECK_COLOR(lv_obj_get_style_bg_color(btn, LV_PART_MAIN), lv_color_mix(light->destructive, light->background, LV_OPA_10));
-    CHECK_COLOR(lv_obj_get_style_text_color(btn, LV_PART_MAIN), light->destructive);
+    CHECK_COLOR(lv_obj_get_style_text_color(btn, LV_PART_MAIN),
+                lv_color_mix(light->destructive, light->foreground, LV_OPA_80));
 }
 
 static void helpers_ignore_foreign_display(void)
